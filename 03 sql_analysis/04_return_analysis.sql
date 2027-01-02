@@ -261,5 +261,175 @@ ORDER BY
 
 
 -- =====================================================
--- END OF SECTION 5
+-- 6. RETURN RATE BY COUNTRY
+-- =====================================================
+-- Objective:
+-- Identify countries with higher product return rates.
+--
+-- Metrics:
+-- 1. Total transactions
+-- 2. Returned transactions
+-- 3. Exchanged transactions
+-- 4. Return rate
+-- 5. Average customer rating
+
+SELECT
+    country,
+
+    COUNT(*) AS total_transactions,
+
+    SUM(
+        CASE
+            WHEN return_status = 'Returned'
+            THEN 1 ELSE 0
+        END
+    ) AS returned_transactions,
+
+    SUM(
+        CASE
+            WHEN return_status = 'Exchanged'
+            THEN 1 ELSE 0
+        END
+    ) AS exchanged_transactions,
+
+    ROUND(
+        SUM(
+            CASE
+                WHEN return_status = 'Returned'
+                THEN 1 ELSE 0
+            END
+        ) * 100.0 / COUNT(*),
+        2
+    ) AS return_rate_percentage,
+
+    COUNT(customer_rating) AS rated_transactions,
+
+    ROUND(
+        AVG(CAST(customer_rating AS REAL)),
+        2
+    ) AS average_customer_rating
+
+FROM samsung_sales
+
+GROUP BY country
+
+ORDER BY return_rate_percentage DESC;
+
+
+-- =====================================================
+-- 7. RETURN RATE BY REGION
+-- =====================================================
+-- Objective:
+-- Compare return and exchange performance across
+-- geographical regions.
+--
+-- Metrics:
+-- 1. Total transactions
+-- 2. Returned transactions
+-- 3. Exchanged transactions
+-- 4. Return rate
+-- 5. Exchange rate
+-- 6. Average customer rating
+
+
+SELECT
+    region,
+
+    COUNT(*) AS total_transactions,
+
+    SUM(
+        CASE
+            WHEN return_status = 'Returned'
+            THEN 1 ELSE 0
+        END
+    ) AS returned_transactions,
+
+    SUM(
+        CASE
+            WHEN return_status = 'Exchanged'
+            THEN 1 ELSE 0
+        END
+    ) AS exchanged_transactions,
+
+    ROUND(
+        SUM(
+            CASE
+                WHEN return_status = 'Returned'
+                THEN 1 ELSE 0
+            END
+        ) * 100.0 / COUNT(*),
+        2
+    ) AS return_rate_percentage,
+
+    ROUND(
+        SUM(
+            CASE
+                WHEN return_status = 'Exchanged'
+                THEN 1 ELSE 0
+            END
+        ) * 100.0 / COUNT(*),
+        2
+    ) AS exchange_rate_percentage,
+
+    COUNT(customer_rating) AS rated_transactions,
+
+    ROUND(
+        AVG(CAST(customer_rating AS REAL)),
+        2
+    ) AS average_customer_rating
+
+FROM samsung_sales
+
+GROUP BY region
+
+ORDER BY return_rate_percentage DESC;
+
+
+-- =====================================================
+-- 8. CUSTOMER RATINGS BY RETURN STATUS
+-- =====================================================
+-- Objective:
+-- Investigate whether customer ratings differ
+-- between kept, returned and exchanged transactions.
+--
+-- Metrics:
+-- 1. Total transactions
+-- 2. Rated transactions
+-- 3. Missing ratings
+-- 4. Rating coverage
+-- 5. Average customer rating
+
+SELECT
+    return_status,
+
+    COUNT(*) AS total_transactions,
+
+    COUNT(customer_rating) AS rated_transactions,
+
+    COUNT(*) - COUNT(customer_rating)
+        AS missing_ratings,
+
+    ROUND(
+        COUNT(customer_rating) * 100.0 / COUNT(*),
+        2
+    ) AS rating_coverage_percentage,
+
+    ROUND(
+        AVG(CAST(customer_rating AS REAL)),
+        2
+    ) AS average_customer_rating,
+
+    MIN(customer_rating) AS minimum_rating,
+
+    MAX(customer_rating) AS maximum_rating
+
+FROM samsung_sales
+
+GROUP BY return_status
+
+ORDER BY total_transactions DESC;
+
+
+-- =====================================================
+-- END OF SECTION 8
 -- =====================================================
